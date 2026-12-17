@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#9ddaff">
+  <meta name="description" content="小小的鼠鼠，也有大大的天空梦。选一只鼠鼠，踩着云朵不断向上跳！">
+  <title>鼠鼠摘星记 · Mouse to the Stars</title>
+  <link rel="icon" href="assets/ui/star.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <symbol id="trophy" viewBox="0 0 36 36">
+        <g stroke="#a65a20" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round" fill="#ffcb43">
+          <path d="M9 8H3q-.3 11 9 11m15-11h6q.3 11-9 11" fill="none" stroke-width="3"/>
+          <path d="M16 21h4v6l4 2H12l4-2z"/><rect x="9.5" y="28" width="17" height="4" rx="1.7" fill="#ffb231"/>
+          <path d="M8 5Q7.6 23 18 23T28 5Z"/><path d="M12 8q0 5 1 7" stroke="#fff8d0" fill="none"/>
+        </g>
+        <path fill="#fffbda" d="m19 8 1.55 3.1 3.45.52-2.5 2.4.59 3.4L19 15.8l-3.09 1.62.59-3.4-2.5-2.4 3.45-.52z"/>
+      </symbol>
+      <symbol id="speaker" viewBox="0 0 32 32">
+        <path d="M4 12q0-1 1-1h5l6-4.7q1.7-1.5 1.7 1v17.4q0 2.5-1.7 1L10 21H5q-1 0-1-1z" fill="currentColor" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
+        <path d="M22 11.7q3.7 4.3 0 8.6M26 8q7 8 0 16" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" fill="none"/>
+      </symbol>
+      <symbol id="muted" viewBox="0 0 32 32">
+        <path d="M4 12q0-1 1-1h5l6-4.7q1.7-1.5 1.7 1v17.4q0 2.5-1.7 1L10 21H5q-1 0-1-1z" fill="currentColor" stroke="currentColor" stroke-width="1.3"/>
+        <path d="m22 13 7 7m0-7-7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="help" viewBox="0 0 32 32">
+        <path d="M9.5 10.5c.3-6.5 13.9-7.3 13.4.7-.4 4.7-7 4.2-7 9" fill="none" stroke="currentColor" stroke-width="4.1" stroke-linecap="round"/>
+        <circle cx="15.8" cy="26.2" r="2.4" fill="currentColor"/>
+      </symbol>
+      <symbol id="play" viewBox="0 0 32 32"><path fill="currentColor" d="M6 6Q6 .7 11 3.7L28 14Q31 16 28 18L11 28.3Q6 31.3 6 26Z"/></symbol>
+      <symbol id="pause" viewBox="0 0 32 32"><rect x="6.5" y="5" rx="3.5" width="7" height="22" fill="currentColor"/><rect x="18.5" y="5" rx="3.5" width="7" height="22" fill="currentColor"/></symbol>
+      <symbol id="again" viewBox="0 0 32 32"><path d="M6 14a10.5 10.5 0 1 1 1.7 8M5.8 6.4v8H14" fill="none" stroke="currentColor" stroke-width="3.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="check" viewBox="0 0 26 26"><path d="m6 13 4.6 4.6L20 8.5" fill="none" stroke="currentColor" stroke-width="3.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="arrow" viewBox="0 0 32 32"><path d="M4 16h23M15 5 4 16l11 11" stroke="currentColor" fill="none" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="cross" viewBox="0 0 32 32"><path d="m8 8 16 16M24 8 8 24" fill="none" stroke="currentColor" stroke-width="3.7" stroke-linecap="round"/></symbol>
+      <symbol id="glint" viewBox="0 0 30 36"><path d="M15 0Q17 16 30 18 17 20 15 36 13 20 0 18 13 16 15 0" fill="currentColor"/></symbol>
+    </defs>
+  </svg>
+
+  <main id="game" data-mode="home">
+    <div class="sky" aria-hidden="true"></div>
+    <div class="motes" aria-hidden="true"></div>
+
+    <section id="stage" aria-label="云朵跳跃游戏" hidden>
+      <canvas id="scene" width="400" height="720" aria-label="鼠鼠自动跳跃，按住左侧或右侧移动"></canvas>
+      <div class="touch-arrows" aria-hidden="true">
+        <span id="left"><svg><use href="#arrow"/></svg></span>
+        <span id="right"><svg><use href="#arrow"/></svg></span>
+      </div>
+      <div id="milestone" aria-live="polite"></div>
+    </section>
+
+    <header class="hud">
+      <div class="best"><svg aria-hidden="true"><use href="#trophy"/></svg><span>最高纪录</span><strong id="best">0</strong><small>m</small></div>
+      <div class="height" hidden>
+        <span class="sr-only">当前高度</span><output id="height">0</output><small>m</small>
+        <span class="speed"><span class="sr-only">当前速度</span><span id="pace">1.00×</span></span>
+      </div>
+      <div class="tools">
+        <button type="button" id="sound" class="circle" aria-label="关闭音效" title="关闭音效"><svg aria-hidden="true"><use href="#speaker"/></svg></button>
+        <button type="button" id="info" class="circle" aria-label="玩法说明" title="玩法说明"><svg aria-hidden="true"><use href="#help"/></svg></button>
+        <button type="button" id="pauseBtn" class="circle" aria-label="暂停游戏" title="暂停游戏 (P)" hidden><svg aria-hidden="true"><use href="#pause"/></svg></button>
+      </div>
+    </header>
+
+    <section id="home" aria-label="选择鼠鼠并开始">
+      <h1><img src="assets/ui/title.webp" alt="鼠鼠摘星记" draggable="false"></h1>
+      <p class="tagline">小小的鼠鼠，也有大大的天空梦。</p>
+      <div class="hero" aria-hidden="true">
+        <div class="float">
+          <img class="puff" src="assets/clouds/cloud.webp" alt="" draggable="false">
+          <i class="shadow"></i>
+          <img id="heroMouse" class="mouse" src="assets/characters/mouse-3.png" alt="" draggable="false">
+        </div>
+        <img class="star st1" src="assets/ui/star.svg" alt="">
+        <img class="star st2" src="assets/ui/star.svg" alt="">
+        <svg class="spark s1"><use href="#glint"/></svg>
+        <svg class="spark s2"><use href="#glint"/></svg>
+        <svg class="spark s3"><use href="#glint"/></svg>
+        <svg class="spark s4"><use href="#glint"/></svg>
+      </div>
+      <div class="choose"><span>选择你的鼠鼠</span></div>
+      <div id="roster" role="group" aria-label="选择你的鼠鼠"></div>
+      <button type="button" class="primary" id="start"><svg aria-hidden="true"><use href="#play"/></svg>开始游戏</button>
+      <p class="hint desktop"><kbd>←</kbd><kbd>→</kbd><span>或</span><kbd>A</kbd><kbd>D</kbd><span>左右移动</span><i></i>自动跳跃</p>
+      <p class="hint mobile">按住屏幕左右两侧移动<i></i>自动跳跃</p>
+    </section>
+
+    <dialog id="panel" aria-labelledby="panelTitle">
+      <button type="button" id="close" class="circle" aria-label="关闭说明"><svg aria-hidden="true"><use href="#cross"/></svg></button>
+      <div class="mascot" aria-hidden="true">
+        <img class="star" src="assets/ui/star.svg" alt="">
+        <img id="miniMouse" class="mouse" alt="">
+        <img class="star" src="assets/ui/star.svg" alt="">
+      </div>
+      <h2 id="panelTitle"></h2>
+      <div id="how">
+        <p>踩云自动跳跃，每朵云只能踩一次。</p>
+        <p><b>电脑</b>　按住 ← → 或 A D 左右移动。</p>
+        <p><b>手机</b>　按住屏幕左侧或右侧移动。</p>
+        <p>150 米起，带蓝色箭头的云会左右移动。</p>
+        <p>300 米起，每 50 米有老鹰，碰到就会结算。</p>
+      </div>
+      <section id="stats">
+        <div><span>本次最高</span><strong id="score"></strong> m</div>
+        <div><span>历史最高</span><strong id="record"></strong> m</div>
+      </section>
+      <p id="message"></p>
+      <button type="button" class="primary" id="action" autofocus></button>
+      <button type="button" id="back">返回首页</button>
+    </dialog>
+  </main>
+  <noscript>请开启浏览器的 JavaScript 功能，和鼠鼠一起摘星。</noscript>
+</body>
+</html>

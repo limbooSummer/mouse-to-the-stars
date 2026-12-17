@@ -1,0 +1,29 @@
+# 鼠鼠摘星记 · GitHub Pages
+# 仅排除根目录的原始图片，assets/ 下的游戏素材保留。
+/*.[jJ][pP][gG]
+/*.[jJ][pP][eE][gG]
+
+# 本地开发任务、项目说明和版本记录
+/*游戏开发任务*.md
+/README.md
+/CHANGELOG.md
+
+# 只忽略空目录占位文件，后续添加的音频仍可提交。
+/assets/audio/.gitkeep
+
+# 根目录中的本地打包文件
+/*.zip
+/*.7z
+/*.rar
+
+# 系统、编辑器及临时文件
+.DS_Store
+Thumbs.db
+desktop.ini
+/.idea/
+/.vscode/
+*.log
+*.tmp
+*.bak
+*.swp
+*~
